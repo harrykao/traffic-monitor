@@ -61,6 +61,26 @@
         owner: '{{ tmsetup_codeowner }}'
         src: container/frigate/Containerfile.j2
 
+    - name: TMSetup - Update Images - Create the folder for the HailoRT packages in the Frigate build
+      become: true
+      ansible.builtin.file:
+        group: '{{ tmsetup_codegroup }}'
+        mode: '0750'
+        owner: '{{ tmsetup_codeowner }}'
+        path: '{{ tmsetup_update_work_dir }}/build/frigate-tm/packages'
+        state: directory
+
+    - name: TMSetup - Update Images - Copy the HailoRT packages into the Frigate build
+      become: true
+      loop: "{{ tmsetup_hailort_packages | map(attribute='file') | list }}"
+      ansible.builtin.copy:
+        dest: '{{ tmsetup_update_work_dir }}/build/frigate-tm/packages/{{ item }}'
+        group: '{{ tmsetup_codegroup }}'
+        mode: '0644'
+        owner: '{{ tmsetup_codeowner }}'
+        remote_src: true
+        src: '{{ tmsetup_hailort_packages_dir }}/{{ item }}'
+
     - name: TMSetup - Update Images - Create the Node-RED Containerfile
       become: true
       ansible.builtin.template:

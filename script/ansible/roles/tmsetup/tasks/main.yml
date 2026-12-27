@@ -47,6 +47,43 @@
   ansible.builtin.import_tasks:
     file: set_vars.yml
 
+# A Hailo-8 or 8L can't run the HailoRT in this version's Frigate image, so stop while the device is as it was
+- name: TMSetup - Main - Look for a Hailo this version can't use
+  tags:
+    - always
+  ansible.builtin.import_tasks:
+    file: hailo_board_check.yml
+
+- name: TMSetup - Main - Stop on a Hailo this version can't use
+  tags:
+    - always
+  when: tmsetup_hailo_unsupported | bool
+  ansible.builtin.fail:
+    msg: >-
+      This device has a Hailo accelerator other than the Hailo-10H, such as a Hailo-8 or Hailo-8L. This version
+      supports only the Hailo-10H, so the installer stopped and changed nothing.
+
+# Every device builds the same Frigate image, so every device needs the packages, whichever accelerator it has
+- name: TMSetup - Main - Check the HailoRT packages
+  tags:
+    - podman
+    - frigate
+  ansible.builtin.import_tasks:
+    file: hailort_packages_check.yml
+
+- name: TMSetup - Main - Stop without the HailoRT packages
+  tags:
+    - podman
+    - frigate
+  when: not (tmsetup_hailort_packages_ready | bool)
+  ansible.builtin.fail:
+    msg: >-
+      The Frigate image needs two HailoRT packages in {{ tmsetup_hailort_packages_dir }} on this device, and at least
+      one is missing or isn't the expected file. Nothing was changed. Copy both there, then run the installer again:
+      {% for package in tmsetup_hailort_packages %}{{ package.file }} (SHA-256
+      {{ package.sha256 or 'not set in the installer; add it to tmsetup_hailort_packages in vars/main.yml' }}){{
+      '; ' if not loop.last else '' }}{% endfor %}
+
 - name: TMSetup - Main - Setup base
   tags:
     - base

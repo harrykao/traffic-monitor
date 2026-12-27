@@ -957,11 +957,11 @@ and the Frigate+ text.
   be). "Upload a model" sits under the "Other models" heading, above the cards it adds to, visible with nothing to
   open. The device's default (the installer's model, or Frigate's built-in model on a device without a Coral) has its
   own Use when Frigate runs something else, which puts it back through `POST /models/default/use`; the defaults have
-  no Delete. A Use that can't work is disabled, with the reason under it ("It's built for hailo8l, and this device
+  no Delete. A Use that can't work is disabled, with the reason under it ("It's built for hailo10h, and this device
   detects with edgetpu.").
 - "Upload a model" opens a dialog: one package, or a model file with or without its .json, sent the .json first. A
   model file sent alone opens a form for what Frigate needs to know about it, filled in with Frigate's documented
-  example for a Coral or a Hailo-8L; only the labels are always the person's to type. A .json sent alone finishes a
+  example for a Coral or a Hailo-10H; only the labels are always the person's to type. A .json sent alone finishes a
   model file already on the device. The picker shows every file, because a Frigate+ model file has no extension and
   a phone's picker would hide it behind a filter; the device tells the kinds apart by name.
 - Download saves a model with both its files as a package (`<name>.zip`), without asking. A model without a .json

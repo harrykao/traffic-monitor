@@ -134,15 +134,15 @@ def test_status_lists_each_unit_with_its_items(capsys):
     inventory = factory.load(path)
     for name, aq in (("tm-4f2a", False), ("tm-9k3p", True)):
         factory.add_unit(inventory, name, factory.unit_entry(
-            address=f"{name}.local", login="tmdev", key_file="/k", system_user="owner", country="US", ai="hailo8l",
+            address=f"{name}.local", login="tmdev", key_file="/k", system_user="owner", country="US", ai="hailo10h",
             air_quality=aq, carded="2026-12-10T18:04:05Z"))
     factory.save(path, inventory)
     tmdev.record("tm-4f2a", tmdev.INSTALLED, "pass", "0.8.0 (abc1234), stable")
     tmdev.record("tm-4f2a", tmdev.TESTS, "fail")
     assert tmdev.main(["factory", "status"]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "tm-4f2a  tm-4f2a.local  ai=hailo8l  air_quality=no  Installed=pass  Device tests=fail"
-    assert lines[1] == "tm-9k3p  tm-9k3p.local  ai=hailo8l  air_quality=yes"
+    assert lines[0] == "tm-4f2a  tm-4f2a.local  ai=hailo10h  air_quality=no  Installed=pass  Device tests=fail"
+    assert lines[1] == "tm-9k3p  tm-9k3p.local  ai=hailo10h  air_quality=yes"
     assert tmdev.main(["factory", "status", "tm-4f2a"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("# Unit tm-4f2a") and "| Device tests | FAIL |" in out
@@ -188,7 +188,7 @@ def add_units(*names, **overrides):
         inventory = factory.load(path)
         for name in names:
             entry = factory.unit_entry(address=f"{name}.local", login="tmdev", key_file="/keys/tm_dev",
-                                       system_user="owner", country="US", ai="hailo8l", air_quality=False,
+                                       system_user="owner", country="US", ai="hailo10h", air_quality=False,
                                        carded="2026-12-10T18:04:05Z")
             for key, value in overrides.get(name, {}).items():
                 *parents, last = key.split(".")

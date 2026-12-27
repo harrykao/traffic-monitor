@@ -1924,7 +1924,7 @@ def test_no_task_tests_a_path_on_the_computer_running_ansible():
 
 def test_the_hailo_driver_clone_is_skipped_when_the_pi_has_it():
     """The skip reads the folder on the Pi, as root: the code owner's install folder is 0750 (#507)."""
-    tasks = load_role_yaml("tasks/hailo8_setup.yml")
+    tasks = load_role_yaml("tasks/hailo10h_setup.yml")
     names = [task["name"] for task in tasks]
     (look,) = [task for task in tasks if "ansible.builtin.stat" in task]
     (clone,) = [task for task in tasks if "ansible.builtin.git" in task]

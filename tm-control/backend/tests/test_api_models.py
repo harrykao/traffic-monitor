@@ -211,7 +211,7 @@ def test_default_is_what_the_default_route_would_apply_here(device_client, login
     assert state["models"][0]["usable"] is False  # the pair's sidecar supports only edgetpu
     config.write_text("mqtt:\n  enabled: false\n")  # no detectors: Frigate's own CPU detector
     assert (models_of(device_client)["detector"], models_of(device_client)["default"]) == ("cpu", "frigate_default")
-    config.write_text("detectors:\n  h:\n    type: hailo8l\n")
+    config.write_text("detectors:\n  h:\n    type: hailo10h\n")
     assert models_of(device_client)["default"] == "frigate_default"
     config.write_text(PLUS_CONFIG)
     assert models_of(device_client)["default"] == "installer_default"
@@ -943,10 +943,10 @@ def test_a_model_for_another_detector_is_refused_before_any_write(seeded, settin
 
     login(seeded, *ADMIN)
     monkeypatch.setattr(picker, "apply", never_applied)
-    write_pair(fake.model_cache(settings), "h.tflite", supportedDetectors=["hailo8l"])
+    write_pair(fake.model_cache(settings), "h.tflite", supportedDetectors=["hailo10h"])
     r = use(seeded, "h.tflite")
     assert (r.status_code, r.json()["error"]["code"]) == (422, "wrong_detector")
-    assert message(r) == "This model is built for hailo8l; this device detects with edgetpu."
+    assert message(r) == "This model is built for hailo10h; this device detects with edgetpu."
     assert fake.running_model_file(settings).read_text() == PLUS_ID
     (fake.model_cache(settings) / "bare.tflite").write_bytes(b"\x01")
     r = use(seeded, "bare.tflite")
@@ -1013,12 +1013,12 @@ def test_a_model_for_another_detector_is_refused_on_a_device(
         device_client, login, tmp_path, systemctl, frigate_api, answers):
     codedir = device_with_codedir(device_client, tmp_path, PLUS_CONFIG)
     config = codedir / "frigate" / "config" / "config.yml"
-    write_pair(config.parent / "model_cache", "h.tflite", supportedDetectors=["hailo8l", "rknn"])
+    write_pair(config.parent / "model_cache", "h.tflite", supportedDetectors=["hailo10h", "rknn"])
     api = frigate_api(PLUS_CONFIG if answers else None)
     login(device_client, *ADMIN)
     r = use(device_client, "h.tflite")
     assert (r.status_code, r.json()["error"]["code"]) == (422, "wrong_detector")
-    assert message(r) == "This model is built for hailo8l, rknn; this device detects with edgetpu."
+    assert message(r) == "This model is built for hailo10h, rknn; this device detects with edgetpu."
     assert api.posts == [] and config.read_text() == PLUS_CONFIG and backups_of(config) == []
     assert systemctl.restarts() == []
 
@@ -1108,7 +1108,7 @@ def test_use_default_puts_the_installers_section_back(seeded, settings, login, m
 
 
 OTHERS = {"cpu": {"labelmap": {"5": "car"}},
-          "hailo8l": {"height": 320, "input_dtype": "int", "input_pixel_format": "rgb", "input_tensor": "nhwc",
+          "hailo10h": {"height": 320, "input_dtype": "int", "input_pixel_format": "rgb", "input_tensor": "nhwc",
                       "labelmap_path": "/labelmap/coco-80.txt", "model_type": "yolo-generic", "width": 320}}
 
 
@@ -1146,7 +1146,7 @@ def test_use_default_on_a_device_writes_the_installers_section_for_its_detector(
     cpu = "detectors:\n  cpu:\n    type: cpu\nmodel:\n  path: /config/model_cache/mine.tflite\n"
     assert use_default_on(cpu) == {"detectors": {"cpu": {"type": "cpu"}}, "model": {"labelmap": {5: "car"}}}
     # a Hailo: Frigate's documented settings in the installer's order, with no path
-    hailo = use_default_on("detectors:\n  h:\n    type: hailo8l\nmodel:\n  path: /config/model_cache/mine.hef\n")
+    hailo = use_default_on("detectors:\n  h:\n    type: hailo10h\nmodel:\n  path: /config/model_cache/mine.hef\n")
     assert list(hailo["model"]) == ["model_type", "width", "height", "input_tensor", "input_pixel_format",
                                     "input_dtype", "labelmap_path"]
     # a manifest from before these sections: no section at all, as before
@@ -1444,7 +1444,7 @@ def test_a_change_arriving_during_a_uses_save_is_refused(
 def test_a_failed_change_lets_the_next_one_through(device_client, login, plus_device, systemctl, frigate_api):
     cache = plus_device.parent / "model_cache"
     write_pair(cache, "mine.tflite")
-    write_pair(cache, "h.tflite", supportedDetectors=["hailo8l"])
+    write_pair(cache, "h.tflite", supportedDetectors=["hailo10h"])
     (cache / INSTALLER_FILE).write_bytes(bytes(1024))
     refusal = FRIGATE_HEADER_LINES + "Line 3: model -> input_tensor - Input should be 'nchw'\n"
     frigate_api(PLUS_CONFIG, save=(400, {"success": False, "message": refusal}))
@@ -1550,7 +1550,7 @@ def test_fake_mode_fetches_its_one_id_and_refuses_others(seeded, settings, login
 # Frigate's own default model file: a Hailo detector with no model path makes Frigate download yolov6n.hef into
 # model_cache and run it, so the file is Frigate's built-in model, which nothing here may write or remove.
 
-HAILO_CONFIG = "detectors:\n  hailo8l:\n    type: hailo8l\n    device: PCIe\n"
+HAILO_CONFIG = "detectors:\n  hailo10h:\n    type: hailo10h\n    device: PCIe\n"
 HAILO_FILE = "yolov6n.hef"
 FRIGATES = "That's Frigate's built-in model."
 
@@ -1567,7 +1567,7 @@ def test_frigates_hailo_file_is_listed_as_its_built_in_model_and_runs(device_cli
     hailo_device(device_client, tmp_path)
     login(device_client, *ADMIN)
     state = models_of(device_client)
-    assert (state["detector"], state["default"]) == ("hailo8l", "frigate_default")
+    assert (state["detector"], state["default"]) == ("hailo10h", "frigate_default")
     assert state["running"] == {"name": None, "kind": "frigate_default", "source": "config_file"}
     assert [model["name"] for model in state["models"]] == [HAILO_FILE, PLUS_ID]
     model = state["models"][0]
@@ -1615,7 +1615,7 @@ def test_using_frigates_hailo_file_uses_frigates_default(device_client, login, t
     r = use(device_client, HAILO_FILE)
     assert r.status_code == 202, r.text
     assert r.json() == {"name": "default", "applied": "file", "restarts": ["frigate.service"]}
-    section = device_client.app.state.manifest.frigate.default_models["hailo8l"]
+    section = device_client.app.state.manifest.frigate.default_models["hailo10h"]
     assert yaml_of(config.read_text()) == {**yaml_of(HAILO_CONFIG), "model": section}
     assert systemctl.restarts() == [FRIGATE_RESTART]
 
@@ -1754,7 +1754,7 @@ def test_a_use_on_a_device_wakes_once(device_client, login, tmp_path, systemctl,
 def test_a_use_of_a_model_for_another_detector_wakes_nothing_on_a_device(
         device_client, login, tmp_path, systemctl, frigate_api):
     codedir = device_with_codedir(device_client, tmp_path, PLUS_CONFIG)
-    write_pair(codedir / "frigate" / "config" / "model_cache", "h.tflite", supportedDetectors=["hailo8l"])
+    write_pair(codedir / "frigate" / "config" / "model_cache", "h.tflite", supportedDetectors=["hailo10h"])
     frigate_api(PLUS_CONFIG)
     login(device_client, *ADMIN)
     poster = counting(device_client)

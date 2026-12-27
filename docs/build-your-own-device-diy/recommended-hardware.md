@@ -109,11 +109,11 @@ The Raspberry Pi 5 has two camera connectors, so it can take two Raspberry Pi ca
 
 An AI accelerator runs the object detection model at over 100 frames per second with a few milliseconds per inference, enough for several cameras. Without one, Frigate detects on the CPU, which is slower and misses more objects on a busy road, so an accelerator is recommended for any deployment with a camera.
 
-1. **Recommended:** [Raspberry Pi AI HAT+](https://www.raspberrypi.com/products/ai-hat/) with the Hailo-8 or Hailo-8L.
+1. **Recommended:** Raspberry Pi AI HAT+ 2, with the Hailo-10H. The earlier AI HAT+, with the Hailo-8 or Hailo-8L, isn't supported, and the installer stops on a device that has one.
 2. **Older:** [Coral USB Accelerator](https://coral.ai/products/accelerator). It has become expensive and hard to find.
 3. **Older:** [Coral M.2 Accelerator B+M key](https://coral.ai/products/m2-accelerator-bm/) (not the A+E key) on the [Raspberry Pi M.2 HAT+](https://www.raspberrypi.com/products/m2-hat-plus/).
 
-Frigate's [supported detectors](https://docs.frigate.video/configuration/object_detectors) lists other options. The installer detects the Coral and Hailo accelerators and configures Frigate for whichever it finds.
+Frigate's [supported detectors](https://docs.frigate.video/configuration/object_detectors) lists other options. The installer detects the Coral and Hailo-10H accelerators and configures Frigate for whichever it finds.
 
 ## Radar
 

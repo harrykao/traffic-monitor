@@ -30,10 +30,10 @@ tmsetup_detectors:
     dev_path_available: false
     device_address: ''
     fresh_install: false
-  hailo8l:
-    dev_path: /dev/hailo0
-    check_exists: lspci -nn | grep -i hailo
-    frigate_type: hailo8l
+  hailo10h:
+    dev_path: /dev/h1x-0
+    check_exists: lspci -nn | grep -i '1e60:45c4'
+    frigate_type: hailo10h
     frigate_device: PCIe
     exists: false
     dev_path_available: false
@@ -77,7 +77,7 @@ tmsetup_reboot_touch_file: "{{ tmsetup_tmp_dir }}/reboot-required"
 
 # The GitHub repository this install came from, as <owner>/<repo>, recorded in the install manifest. A fork that
 # publishes its own releases sets its own. Only a GitHub repository is meant.
-tmsetup_update_repo: 'glossyio/traffic-monitor'
+tmsetup_update_repo: 'harrykao/traffic-monitor'
 
 # True lets the installer run from a folder that holds another version than the device runs: a -t from any other
 # commit, or a whole run from an older commit or another branch (tasks/source_check.yml stops both otherwise).

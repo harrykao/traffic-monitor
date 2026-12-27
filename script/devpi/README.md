@@ -330,11 +330,11 @@ The `factory` commands are for a person who prepares units for other people. The
 2. Mount the card's boot partition on your machine and run the command, before the card has ever started a Pi. On a card that has started a Pi, the command changes the file, but the Pi doesn't read it again.
 
    ```bash
-   .venv/bin/python script/devpi/tmdev.py factory card <boot partition> --ai hailo8l                  # the unit's AI accelerator
+   .venv/bin/python script/devpi/tmdev.py factory card <boot partition> --ai hailo10h                 # the unit's AI accelerator
    .venv/bin/python script/devpi/tmdev.py factory card <boot partition> --ai none --air-quality --country GB
    ```
 
-   `--ai` is one of `none`, `edgetpu_usb`, `edgetpu_pci`, `hailo8l`, or `hailo8`. `--air-quality` records that the unit has the air quality monitor. `--country` is the unit's Wi-Fi country (default `US`). `--address` is how the bench reaches the unit, recorded in the inventory (default `<name>.local`). `--login` and `--key` work as for `pi-login`.
+   `--ai` is one of `none`, `edgetpu_usb`, `edgetpu_pci`, or `hailo10h`. `--air-quality` records that the unit has the air quality monitor. `--country` is the unit's Wi-Fi country (default `US`). `--address` is how the bench reaches the unit, recorded in the inventory (default `<name>.local`). `--login` and `--key` work as for `pi-login`.
 3. Unmount the card before you take it out.
 
 The command edits `user-data` on the card:

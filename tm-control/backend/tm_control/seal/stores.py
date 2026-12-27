@@ -121,6 +121,8 @@ def stores(layout: Layout) -> tuple[Store, ...]:
         Store("frigate.folder", frigate, REMOVE, "the installer's backups of Frigate's files", contents=True,
               only=BACKUPS),
         Store("frigate.env", frigate / "frigate.env", KEEP, "Frigate's environment: generated secrets"),
+        Store("frigate.packages", frigate / "packages", KEEP, "the HailoRT packages Frigate's image is built with",
+              contents=True),
         Store("frigate.storage", frigate / "storage", REMOVE, "recordings, clips, snapshots, exports",
               contents=True),
         # Frigate keeps a camera's detection switch in .runtime_state.json, not in its settings file
@@ -135,6 +137,8 @@ def stores(layout: Layout) -> tuple[Store, ...]:
         Store("code.plate", code / "plate-recognizer", KEEP, "the Plate Recognizer add-on (a unit with it is "
               "refused)", contents=True),
         Store("code.tmp", code / "tmp", KEEP, "the drivers the installer builds (code only)", contents=True),
+        Store("hailort.packages", var / "hailort", KEEP, "the HailoRT packages a person copied there for Frigate's "
+              "image", contents=True),
         # Updates
         Store("update.dir", layout.update_dir, REMOVE, "update logs, state, and work", contents=True,
               keep=("lock",)),
@@ -184,7 +188,8 @@ def stores(layout: Layout) -> tuple[Store, ...]:
               reset="system_password"),
         Store("bench.login", root / "etc/sudoers.d", RESET, "the bench login's sudo rule", reset="bench_login"),
         Store("ssh", root / "etc/ssh", RESET, "SSH, turned off", reset="ssh"),
-        *_numbered("system.kept", (root / "etc/systemd/journald.conf.d", root / "lib/firmware/hailo",
+        *_numbered("system.kept", (root / "etc/systemd/journald.conf.d",
+                                   root / "lib/firmware/hailo/hailo10h",
                                    root / "etc/localtime"), KEEP, "the installer's system settings"),
     ]
     return tuple(entries)

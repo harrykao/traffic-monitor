@@ -143,6 +143,26 @@
     owner: '{{ tmsetup_codeowner }}'
     src: container/frigate/Containerfile.j2
 
+- name: TMSetup - Frigate Setup - Create the folder for the HailoRT packages in the Frigate build
+  become: true
+  ansible.builtin.file:
+    group: '{{ tmsetup_codegroup }}'
+    mode: '0750'
+    owner: '{{ tmsetup_codeowner }}'
+    path: '{{ tmsetup_codedir }}/frigate/packages'
+    state: directory
+
+- name: TMSetup - Frigate Setup - Copy the HailoRT packages into the Frigate build
+  become: true
+  loop: "{{ tmsetup_hailort_packages | map(attribute='file') | list }}"
+  ansible.builtin.copy:
+    dest: '{{ tmsetup_codedir }}/frigate/packages/{{ item }}'
+    group: '{{ tmsetup_codegroup }}'
+    mode: '0644'
+    owner: '{{ tmsetup_codeowner }}'
+    remote_src: true
+    src: '{{ tmsetup_hailort_packages_dir }}/{{ item }}'
+
 - name: TMSetup - Frigate Setup - Create Podman container and build Quadlets for frigate
   loop:
     - frigate-tm.build
@@ -222,4 +242,33 @@
     dest: "{{ tmsetup_codedir }}/frigate/config/labels-coco17.txt"
     remote_src: true
     mode: '0644'
+
+# The hailo10h detector runs this file when the config names no model, and would otherwise download it from an address
+# that no longer answers. A file with another checksum, such as a Hailo-8L's of the same name, is replaced.
+- name: TMSetup - Frigate Setup - Hailo-10H model - Download the default model
+  when:
+    - not (tmsetup_update_mode | bool)
+    - >-
+      (tmsetup_detectors.hailo10h.dev_path_available | default(false) and tmsetup_detectors.hailo10h.exists | default(false)) or tmsetup_detectors.hailo10h.fresh_install | default(false)
+  become: true
+  ansible.builtin.get_url:
+    url: '{{ tmsetup_frigate_hailo_model_url }}'
+    dest: '{{ tmsetup_codedir }}/frigate/config/model_cache/{{ tmsetup_frigate_hailo_model_file }}'
+    checksum: 'sha256:{{ tmsetup_frigate_hailo_model_sha256 }}'
+    mode: '0644'
+    force: false
+  notify: Restart frigate.service
+
+- name: TMSetup - Frigate Setup - Hailo-10H model - Copy the default model from the update's stage
+  when:
+    - tmsetup_update_mode | bool
+    - >-
+      (tmsetup_detectors.hailo10h.dev_path_available | default(false) and tmsetup_detectors.hailo10h.exists | default(false)) or tmsetup_detectors.hailo10h.fresh_install | default(false)
+  become: true
+  ansible.builtin.copy:
+    src: '{{ tmsetup_update_stage_dir }}/hailo/{{ tmsetup_frigate_hailo_model_file }}'
+    dest: '{{ tmsetup_codedir }}/frigate/config/model_cache/{{ tmsetup_frigate_hailo_model_file }}'
+    remote_src: true
+    mode: '0644'
+  notify: Restart frigate.service
 ...

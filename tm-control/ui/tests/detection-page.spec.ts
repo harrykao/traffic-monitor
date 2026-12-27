@@ -490,7 +490,7 @@ describe('the Detection page', () => {
     const models = [
       installer,
       plus,
-      { ...mine, detectors: ['hailo8l'], usable: false },
+      { ...mine, detectors: ['hailo10h'], usable: false },
       { ...mine, name: 'half.tflite', title: 'half.tflite', complete: false, usable: null, files: [mine.files[0]],
         problem: 'The sidecar is missing.' },
     ]
@@ -993,7 +993,7 @@ describe("the Detection page's actions", () => {
     }
     signedIn(ADMIN, {
       [SECRETS]: { secrets: TWO_SECRETS },
-      [MODELS_PATH]: { ...MODELS, detector: 'hailo8l', default: 'frigate_default', models: [builtIn, ...MODELS.models] },
+      [MODELS_PATH]: { ...MODELS, detector: 'hailo10h', default: 'frigate_default', models: [builtIn, ...MODELS.models] },
       'POST /api/v1/models/default/use': json(202, { name: 'default', applied: 'frigate', restarts: ['frigate.service'] }),
     })
     const { wrapper } = await mountApp('/detection')
@@ -1052,7 +1052,7 @@ describe("the Detection page's actions", () => {
       [SECRETS]: { secrets: TWO_SECRETS },
       [MODELS_PATH]: {
         ...MODELS,
-        detector: 'hailo8l',
+        detector: 'hailo10h',
         default: 'frigate_default',
         running: { name: null, kind: 'frigate_default', source: 'frigate' },
         models: [builtIn, MINE],
@@ -1072,13 +1072,13 @@ describe("the Detection page's actions", () => {
   })
 
   it('disables Use for a model built for another detector, with the reason', async () => {
-    const models = [MODELS.models[0], MODELS.models[1], { ...MINE, detectors: ['hailo8l'], usable: false }]
+    const models = [MODELS.models[0], MODELS.models[1], { ...MINE, detectors: ['hailo10h'], usable: false }]
     signedIn(ADMIN, { [SECRETS]: { secrets: TWO_SECRETS }, [MODELS_PATH]: { ...MODELS, models } })
     const { wrapper } = await mountApp('/detection')
     const mine = item(wrapper, 'My model')
     const use = mine.findAll('button').find((b) => b.text().trim() === 'Use')!
     expect(use.attributes('disabled')).toBeDefined()
-    expect(mine.text()).toContain("It's built for hailo8l, and this device detects with edgetpu.")
+    expect(mine.text()).toContain("It's built for hailo10h, and this device detects with edgetpu.")
   })
 
   it("uses the installer's model from its own block", async () => {

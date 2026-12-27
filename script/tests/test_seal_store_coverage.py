@@ -33,12 +33,14 @@ ROLE_VARS = {**load_role_yaml("defaults/main.yml"), **load_role_yaml("vars/main.
 # Folders the installer makes whose path the role's variables alone don't give, each with why it needs no entry
 RUN_TIME_FOLDERS = {
     "{{ tmsetup_update_work_dir }}/build/frigate-tm": "inside the update folder, which tm-update passes",
+    "{{ tmsetup_update_work_dir }}/build/frigate-tm/packages": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_work_dir }}/build/node-red-tm": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_work_dir }}/build/node-red-tm/data": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_work_dir }}/build/revproxy": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_work_dir }}/build/revproxy/ui": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_stage_dir }}": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_stage_dir }}/wheels": "inside the update folder, which tm-update passes",
+    "{{ tmsetup_update_stage_dir }}/hailo": "inside the update folder, which tm-update passes",
     "{{ tmsetup_update_stage_dir }}/coral": "inside the update folder, which tm-update passes",
     '{{ tmsetup_revproxy_check_dir_register["path"] }}/{{ item }}': "a throwaway folder for nginx -t, removed at once",
 }
@@ -228,7 +230,7 @@ def test_every_module_that_writes_a_file_is_read():
     """A clone, an unpacked archive, a line or block added to a file, a link, and a command's creates: each writes a
     file the seal must not remove, as copy and template do."""
     dests = {dest for _, dest in _rendered_file_tasks()}
-    assert {Path("/opt/traffic-monitor/tmp/hailort-drivers"),
+    assert {Path("/opt/traffic-monitor/tmp/hailort-drivers-5.5.0"),
             Path("/opt/traffic-monitor/tmp/gasket-dkms_1.0-18_all.deb"),
             Path("/usr/local/lib/traffic-monitor/tm-control/backend"),
             Path("/boot/firmware/config.txt"),

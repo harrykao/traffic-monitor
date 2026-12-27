@@ -59,10 +59,24 @@
     "license": "GPL-2.0",
     "url": "https://github.com/hailo-ai/hailort-drivers",
     "group": "video",
-    "note": "For the Hailo-8L accelerator",
+    "note": "For the Hailo-10H accelerator",
     "covers": [
       "component:hailo"
     ]
+  },
+  {
+    "name": "HailoRT",
+    "license": "MIT",
+    "url": "https://github.com/hailo-ai/hailort",
+    "group": "video",
+    "note": "Runs detection on the Hailo-10H accelerator"
+  },
+  {
+    "name": "hailo-frigate-standalone",
+    "license": "No license stated",
+    "url": "https://github.com/msorenss/hailo-frigate-standalone",
+    "group": "video",
+    "note": "Adds the Hailo-10H to Frigate; downloaded when the image is built"
   },
   {
     "name": "Coral gasket driver",

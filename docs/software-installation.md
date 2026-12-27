@@ -27,7 +27,33 @@ ssh <username>@<hostname>.local
 
     The installer turns on charging for the Raspberry Pi 5's [clock battery](build-your-own-device-diy/recommended-hardware.md#clock-battery). If the device has a cell on its battery connector that isn't the official rechargeable battery, add `-C no_clock_battery_charging` to the installer command, as shown in the note below the command or under [Install from another computer](#install-from-another-computer).
 
-Then run this line, as that user and without `sudo`:
+### Copy the HailoRT packages { #hailort-packages }
+
+The device builds a Frigate image that supports the Hailo-10H, and the build needs two files that Hailo gives only to people with an account. Every device needs them, even one with a Coral or no accelerator, because all devices build the same image.
+
+1. Download both files, for version 5.5.0, from Hailo's [Developer Zone](https://hailo.ai/developer-zone/):
+
+    * `hailort_5.5.0_arm64.deb`
+    * `hailort-5.5.0-cp311-cp311-linux_aarch64.whl` (the one for Python 3.11, whichever Python the device has)
+
+2. From the computer you downloaded them to, copy both to the device:
+
+    ```bash
+    scp hailort_5.5.0_arm64.deb hailort-5.5.0-cp311-cp311-linux_aarch64.whl <username>@<hostname>.local:
+    ```
+
+3. On the device, move them to the folder the installer reads:
+
+    ```bash
+    sudo install -d /var/lib/traffic-monitor/hailort
+    sudo mv ~/hailort_5.5.0_arm64.deb ~/hailort-5.5.0-cp311-cp311-linux_aarch64.whl /var/lib/traffic-monitor/hailort/
+    ```
+
+Leave them there. An update builds the image again and reads the same files. If a file is missing or isn't the expected one, the installer stops before it changes anything and says which files it needs.
+
+### Run the installer
+
+Run this line, as that user and without `sudo`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/glossyio/traffic-monitor/main/script/install.sh | bash
@@ -61,7 +87,7 @@ The installer's flags, such as a different install folder or time zone, are list
 
 ## Install from another computer
 
-The same script can install or update one or more devices over SSH from a Linux or Mac computer. Each device needs Raspberry Pi OS, a network connection, and an address you can reach.
+The same script can install or update one or more devices over SSH from a Linux or Mac computer. Each device needs Raspberry Pi OS, a network connection, an address you can reach, and the [HailoRT packages](#hailort-packages).
 
 ```bash
 git clone https://github.com/glossyio/traffic-monitor

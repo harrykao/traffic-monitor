@@ -1,0 +1,18 @@
+---
+# TMSetup - Hailo Board Check: sets tmsetup_hailo_unsupported, whether the device has a Hailo (PCI vendor 1e60) other
+# than a Hailo-10H (1e60:45c4). It changes nothing; the installer and an update each stop in their own way.
+- name: TMSetup - Hailo Board Check - List the PCI devices
+  ansible.builtin.command:
+    argv:
+      - lspci
+      - -nn
+  register: tmsetup_hailo_lspci_register
+  changed_when: false
+  failed_when: false
+
+# No backslash in the pattern: Ansible doubles one here, and plain Jinja doesn't
+- name: TMSetup - Hailo Board Check - Set whether there is a Hailo this version can't use
+  ansible.builtin.set_fact:
+    tmsetup_hailo_unsupported: >-
+      {{ tmsetup_hailo_lspci_register.stdout | default('') is search('(?i)[[]1e60:(?!45c4[]])') }}
+...

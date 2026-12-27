@@ -126,7 +126,7 @@ def test_the_clock_battery_choice_stays(layout):
 
 def test_the_installers_build_files_stay(layout):
     """The code folder's tmp holds the drivers the installer builds on a first install: code only, kept whole."""
-    entry = speaks_for(layout.codedir / "tmp/hailort-drivers/x", stores(layout))
+    entry = speaks_for(layout.codedir / "tmp/hailort-drivers-5.5.0/x", stores(layout))
     assert entry is not None
     assert (entry.key, entry.mark, entry.contents) == ("code.tmp", KEEP, True)
 

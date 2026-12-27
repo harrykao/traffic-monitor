@@ -35,12 +35,29 @@ FROM ghcr.io/blakeblackshear/frigate:{{ tmsetup_frigate_version }}@{{ tmsetup_fr
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ca-certificates \
+    curl \
     libv4l-dev \
     libudev-dev \
     libjpeg-dev \
     libx264-dev \
     libx265-dev && \
     rm -rf /var/lib/apt/lists/*
+
+# HailoRT {{ tmsetup_hailo_version }} in place of Frigate's 4.x, for the Hailo-10H. The host's driver must be the same version.
+COPY packages/ /tmp/hailort/
+RUN pip3 uninstall --yes --break-system-packages hailort && \
+    pip3 install --no-cache-dir --break-system-packages /tmp/hailort/hailort-{{ tmsetup_hailo_version }}-cp311-cp311-linux_aarch64.whl && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends /tmp/hailort/hailort_{{ tmsetup_hailo_version }}_arm64.deb && \
+    ln -sf /usr/bin/hailortcli /usr/local/bin/hailortcli && \
+    ldconfig && \
+    rm -rf /tmp/hailort /var/lib/apt/lists/*
+
+# Adds the hailo10h detector, and fails the build when Frigate's Hailo plugin has changed
+RUN curl -fsSL -o /tmp/hailo10h_patch.py https://raw.githubusercontent.com/msorenss/hailo-frigate-standalone/{{ tmsetup_frigate_hailo_patch_commit }}/services/frigate-h10/hailo10h_patch.py && \
+    echo "{{ tmsetup_frigate_hailo_patch_sha256 }}  /tmp/hailo10h_patch.py" | sha256sum -c - && \
+    python3 /tmp/hailo10h_patch.py && \
+    rm /tmp/hailo10h_patch.py
 
 COPY --from=build-ffmpeg /usr/local/bin/ffmpeg /usr/bin/ffmpeg
 COPY --from=build-ffmpeg /usr/local/bin/ffprobe /usr/bin/ffprobe

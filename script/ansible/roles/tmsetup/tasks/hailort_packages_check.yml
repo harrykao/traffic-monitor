@@ -1,0 +1,20 @@
+---
+# TMSetup - HailoRT Packages Check: sets tmsetup_hailort_packages_ready, whether both packages the Frigate image
+# installs are on the device with the SHA-256 in vars/main.yml. A package with no SHA-256 there is never ready. It
+# changes nothing; the installer and an update each stop in their own way.
+- name: TMSetup - HailoRT Packages Check - Read the packages
+  become: true
+  loop: '{{ tmsetup_hailort_packages }}'
+  loop_control:
+    label: '{{ item.file }}'
+  ansible.builtin.stat:
+    checksum_algorithm: sha256
+    path: '{{ tmsetup_hailort_packages_dir }}/{{ item.file }}'
+  register: tmsetup_hailort_packages_register
+
+- name: TMSetup - HailoRT Packages Check - Set whether both are the expected files
+  ansible.builtin.set_fact:
+    tmsetup_hailort_packages_ready: >-
+      {{ tmsetup_hailort_packages_register.results | map(attribute='stat') | map(attribute='checksum', default='missing')
+         | list == tmsetup_hailort_packages | map(attribute='sha256') | list }}
+...

@@ -170,6 +170,18 @@ def test_refusing_writes_the_code_before_it_fails():
     assert render_value(second["ansible.builtin.fail"]["msg"], variables) == "no_internet"
 
 
+def test_a_device_the_frigate_image_cannot_serve_refuses_first():
+    """A Hailo-8 or 8L, or no HailoRT packages: refused before the internet is asked or anything is downloaded."""
+    tasks = [task for task, _ in stage_tasks()]
+    names = [task["name"] for task in tasks]
+    board, packages = "TMSetup - Update Stage - Refuse a Hailo this version can't use", \
+        "TMSetup - Update Stage - Refuse an update without the HailoRT packages"
+    assert by_name(tasks, board)["vars"] == {"tmsetup_update_reason": "hardware_needs_installer"}
+    assert by_name(tasks, packages)["vars"] == {"tmsetup_update_reason": "needs_manual_update"}
+    assert names.index(board) < names.index(packages) < names.index(
+        "TMSetup - Update Stage - Ask GitHub for the go2rtc release")
+
+
 def test_a_detector_that_needs_its_driver_refuses():
     installs = [
         tuple(task["when"])
@@ -178,8 +190,9 @@ def test_a_detector_that_needs_its_driver_refuses():
     ]
     assert len(installs) == 2
     found = refusals(stage_tasks())
-    assert sorted(code for code, _ in found) == ["hardware_needs_installer"] * 2 + ["no_internet", "settings_need_attention"]
-    assert [tuple(task["when"]) for code, task in found if code == "hardware_needs_installer"] == installs
+    assert sorted(code for code, _ in found) == ["hardware_needs_installer"] * 3 + [
+        "needs_manual_update", "no_internet", "settings_need_attention"]
+    assert [tuple(task["when"]) for _, task in found if "no driver" in task["name"]] == installs
 
 
 def test_the_internet_is_asked_once_before_any_download():
@@ -222,13 +235,13 @@ def test_every_package_the_switch_installs_is_downloaded():
 
 
 def twins(variables):
-    """What Task 3's update mode reads from the stage: the five paths its twin tasks name."""
+    """What Task 3's update mode reads from the stage: the six paths its twin tasks name."""
     go2rtc = by_name(load_role_yaml("tasks/go2rtc_setup.yml"), "TMSetup - Go2rtc Setup - Install go2rtc driver from the update's stage")
     control = load_role_yaml("tasks/tm-control_setup.yml")
     unarchive = by_name(control, "TMSetup - tm-control Setup - Copy the tm_control package from the update's stage")
     pip = by_name(control, "TMSetup - tm-control Setup - Install pinned requirements")
     frigate = [task for task in load_role_yaml("tasks/frigate_setup.yml") if task["name"].endswith("from the update's stage")]
-    assert len(frigate) == 2
+    assert len(frigate) == 3
     update_mode = dict(variables, tmsetup_update_mode=True)
     wheels = option(render_value(pip["ansible.builtin.command"]["argv"], update_mode), "--find-links")
     return {
@@ -253,7 +266,7 @@ def test_the_stage_holds_what_the_switch_reads():
     (tar,) = [argv for task, argv in commands(variables, "--create")]
     (download,) = [argv for task, argv in commands(variables, "download")]
     mine = {get_url["dest"] for get_url in get_urls} | {option(tar, "--file"), option(download, "--dest")}
-    assert len(mine) == 5
+    assert len(mine) == 6
     assert mine == twins(variables)
     assert STAGE + "/go2rtc_linux_arm64" in mine and STAGE + "/tm_control.tar" in mine
 
@@ -504,7 +517,7 @@ def test_each_build_folder_gets_the_installers_owner_group_and_modes():
     variables = prepare_vars()
     tasks = load_role_yaml("tasks/update_images.yml")
     required = {
-        "frigate-tm": {"Containerfile"},
+        "frigate-tm": {"Containerfile", "packages"},
         "node-red-tm": {"Containerfile", "data/package.json", "data/package-lock.json"},
         "revproxy": {"Containerfile", ".containerignore", "ui"},
     }

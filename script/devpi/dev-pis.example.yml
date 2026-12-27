@@ -31,8 +31,8 @@ all:
             pii_free: false
             # true if the unit faces real traffic, so new radar and event rows are expected.
             live_traffic: false
-            # none | edgetpu_usb | edgetpu_pci | hailo8l | hailo8
-            # (hailo8 is set up like hailo8l by tmsetup.sh; the names match tmsetup_detectors)
+            # none | edgetpu_usb | edgetpu_pci | hailo10h
+            # (the names match tmsetup_detectors)
             ai_coprocessor: none
             radars:                                 # [] if none; up to 4
               - port: /dev/ttyACM0

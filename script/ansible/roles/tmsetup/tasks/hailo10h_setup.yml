@@ -1,0 +1,114 @@
+---
+# The Hailo-10H's kernel driver (hailo1x_pci) and firmware, both HailoRT tmsetup_hailo_version. The device's firmware is
+# loaded by the driver, so it goes in place first. A new firmware needs a restart, which detectors_install.yml asks for.
+
+# A stat on the Pi as root, not a Jinja `is exists`: that is worked out on the computer running Ansible, as its user,
+# so with -H, or by an account that can't read the 0750 install folder, it missed the clone and git failed over it.
+- name: TMSetup - Hailo-10H Setup - Look for the HailoRT driver's clone
+  become: true
+  ansible.builtin.stat:
+    path: "{{ tmsetup_hailo_driver_dir }}"
+  register: tmsetup_hailo_driver_dir_register
+
+- name: TMSetup - Hailo-10H Setup - Clone HailoRT driver repository (skip if exists)
+  become: true
+  ansible.builtin.git:
+    repo: "{{ tmsetup_hailo_driver_repo }}"
+    dest: "{{ tmsetup_hailo_driver_dir }}"
+    version: "v{{ tmsetup_hailo_version }}"
+    depth: 1
+    force: false
+  when: not tmsetup_hailo_driver_dir_register.stat.exists
+
+# DKMS builds the driver again for each new kernel, so a kernel upgrade doesn't leave Frigate without the device. The
+# steps are those of Hailo's own driver package.
+- name: TMSetup - Hailo-10H Setup - Install DKMS
+  become: true
+  ansible.builtin.apt:
+    name: dkms
+    state: present
+
+- name: TMSetup - Hailo-10H Setup - Copy the driver's source for DKMS
+  become: true
+  ansible.builtin.copy:
+    src: '{{ tmsetup_hailo_driver_dir }}/'
+    dest: '{{ tmsetup_hailo_dkms_dir }}/'
+    remote_src: true
+    owner: root
+    group: root
+    mode: preserve
+
+- name: TMSetup - Hailo-10H Setup - Write the DKMS configuration
+  become: true
+  ansible.builtin.shell: >-
+    sed 's/@PCIE_DRIVER_VERSION@/{{ tmsetup_hailo_version }}/' linux/pcie/dkms.conf.in > dkms.conf
+  args:
+    chdir: '{{ tmsetup_hailo_dkms_dir }}'
+  changed_when: true
+
+# The running kernel, and any newer one of the same kind that waits for a restart: DKMS builds by itself only for a
+# kernel installed after this
+- name: TMSetup - Hailo-10H Setup - Find the kernels to build the driver for
+  become: true
+  ansible.builtin.find:
+    paths: /lib/modules
+    file_type: directory
+    patterns: "*{{ ansible_facts['kernel'] | regex_search('-rpi-[a-z0-9]+$') | default(ansible_facts['kernel'], true) }}"
+  register: tmsetup_hailo_kernels_register
+
+- name: TMSetup - Hailo-10H Setup - Build and install the driver
+  become: true
+  loop: "{{ tmsetup_hailo_kernels_register.files | map(attribute='path') | map('basename') | sort }}"
+  ansible.builtin.command:
+    argv:
+      - dkms
+      - install
+      - hailo1x_pci/{{ tmsetup_hailo_version }}
+      - -k
+      - '{{ item }}'
+      - --force
+  changed_when: true
+
+- name: TMSetup - Hailo-10H Setup - Copy modprobe hailo1x_pci.conf
+  become: true
+  ansible.builtin.copy:
+    src: 81-hailo1x_pci.conf
+    dest: /etc/modprobe.d/hailo1x_pci.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: TMSetup - Hailo-10H Setup - Ensure firmware directory exists
+  become: true
+  ansible.builtin.file:
+    path: /lib/firmware/hailo/hailo10h
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: TMSetup - Hailo-10H Setup - Download the firmware
+  become: true
+  ansible.builtin.get_url:
+    url: '{{ tmsetup_hailo_firmware_url }}'
+    dest: '{{ tmsetup_codedir }}/tmp/hailo10h_fw_{{ tmsetup_hailo_version }}.tar.gz'
+    checksum: 'sha256:{{ tmsetup_hailo_firmware_sha256 }}'
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: TMSetup - Hailo-10H Setup - Unpack the firmware
+  become: true
+  ansible.builtin.unarchive:
+    src: '{{ tmsetup_codedir }}/tmp/hailo10h_fw_{{ tmsetup_hailo_version }}.tar.gz'
+    dest: /lib/firmware/hailo/hailo10h
+    remote_src: true
+    owner: root
+    group: root
+
+- name: TMSetup - Hailo-10H Setup - Load hailo1x_pci kernel module
+  become: true
+  community.general.modprobe:
+    name: hailo1x_pci
+
+...

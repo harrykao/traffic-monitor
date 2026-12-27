@@ -15,7 +15,7 @@
         "node_red": "5.0.8",
         "go2rtc": "v1.9.14",
         "nginx": "1.31.0",
-        "hailo": "4.21.0"
+        "hailo": "5.5.0"
     },
     "options": {
         "plate_recognizer": false
@@ -33,7 +33,7 @@
             }
         },
         "default_models": {
-            "hailo8l": {
+            "hailo10h": {
                 "model_type": "yolo-generic",
                 "width": 320,
                 "height": 320,
@@ -87,10 +87,10 @@
                 "frigate_type": "edgetpu",
                 "frigate_device": "pci"
             },
-            "hailo8l": {
-                "dev_path": "/dev/hailo0",
-                "check_exists": "lspci -nn | grep -i hailo",
-                "frigate_type": "hailo8l",
+            "hailo10h": {
+                "dev_path": "/dev/h1x-0",
+                "check_exists": "lspci -nn | grep -i '1e60:45c4'",
+                "frigate_type": "hailo10h",
                 "frigate_device": "PCIe"
             }
         },

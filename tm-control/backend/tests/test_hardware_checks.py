@@ -29,7 +29,7 @@ USB_CORAL = ("1a6e", "089a")  # a Coral USB before its runtime loads the firmwar
 USB_CORAL_RUNNING = ("18d1", "9302")  # and after (#217)
 LSPCI_BRIDGE = "0001:00:00.0 PCI bridge [0604]: Broadcom Inc. and subsidiaries BCM2712 PCIe Bridge [14e4:2712]\n"
 LSPCI_CORAL = "0001:01:00.0 System peripheral [0880]: Global Unichip Corp. Coral Edge TPU [1ac1:089a]\n"
-LSPCI_HAILO = "0001:01:00.0 Co-processor [0b40]: Hailo Technologies Ltd. Hailo-8 AI Processor [1e60:2864] (rev 01)\n"
+LSPCI_HAILO = "0001:01:00.0 Co-processor [0b40]: Hailo Technologies Ltd. Hailo-10H AI Processor [1e60:45c4] (rev 01)\n"
 PROC_MODULES = "apex 24576 0 - Live 0x0000000000000000\ngasket 98304 1 apex, Live 0x0000000000000000\n"
 
 FRIGATE_UNIT = """[Container]
@@ -177,7 +177,7 @@ def test_a_healthy_device_with_a_coral_usb_is_all_ok(hw):
 def test_detector_probe_table():
     assert DETECTOR_PROBES["edgetpu_usb"][:3] == ("usb", r"1a6e:089a|18d1:9302", None)
     assert DETECTOR_PROBES["edgetpu_pci"][:3] == ("pci", r"(?i)coral|1ac1:089a", "apex")
-    assert DETECTOR_PROBES["hailo8l"][:3] == ("pci", r"(?i)hailo", "hailo_pci")
+    assert DETECTOR_PROBES["hailo10h"][:3] == ("pci", r"(?i)1e60:45c4", "hailo1x_pci")
 
 
 @pytest.mark.parametrize("ids", [USB_CORAL, USB_CORAL_RUNNING])
@@ -274,14 +274,14 @@ def test_coral_detector_must_be_on_its_own_bus_in_frigates_config(hw):
 def test_hailo_matches_by_type(hw):
     hw.usb = [USB_HUB]
     hw.pci = LSPCI_BRIDGE + LSPCI_HAILO
-    hw.paths.add("/dev/hailo0")
-    hw.proc_modules.write_text("hailo_pci 131072 0 - Live 0x0000000000000000\n")
-    hw.frigate_unit(FRIGATE_UNIT.replace("/dev/bus/usb:/dev/bus/usb", "/dev/hailo0:/dev/hailo0"))
-    hw.apps.edit_json(CONFIG, lambda body: body.update(detectors={"hailo8l": {"type": "hailo8l", "device": "PCIe"}}))
+    hw.paths.add("/dev/h1x-0")
+    hw.proc_modules.write_text("hailo1x_pci 131072 0 - Live 0x0000000000000000\n")
+    hw.frigate_unit(FRIGATE_UNIT.replace("/dev/bus/usb:/dev/bus/usb", "/dev/h1x-0:/dev/h1x-0"))
+    hw.apps.edit_json(CONFIG, lambda body: body.update(detectors={"hailo10h": {"type": "hailo10h", "device": "PCIe"}}))
     hw.apps.edit_json(STATS, lambda body: body.update(
-        detectors={"hailo8l": {"inference_speed": 12.0, "detection_start": 0.0, "pid": 410}}))
-    check = hardware_group(hw)["hardware.detector.hailo8l"]
-    assert (check.title, check.status) == ("Hailo accelerator", "ok")
+        detectors={"hailo10h": {"inference_speed": 12.0, "detection_start": 0.0, "pid": 410}}))
+    check = hardware_group(hw)["hardware.detector.hailo10h"]
+    assert (check.title, check.status) == ("Hailo-10H accelerator", "ok")
 
 
 def test_frigate_not_answering_leaves_the_frigate_layers_unknown(hw):
@@ -309,7 +309,7 @@ def test_missing_bus_listing_is_unknown_not_an_error(hw):
     hw.pci = None
     checks = hardware_group(hw)
     assert checks["hardware.detector.edgetpu_pci"].status == "unknown"
-    assert checks["hardware.detector.hailo8l"].status == "unknown"
+    assert checks["hardware.detector.hailo10h"].status == "unknown"
     assert checks["hardware.detector.edgetpu_usb"].status == "ok"
     assert "hardware.detector.none" not in checks
 
@@ -622,7 +622,7 @@ def test_module_loaded_reads_the_first_field(tmp_path, monkeypatch):
     (tmp_path / "modules").write_text(PROC_MODULES)
     assert hardware.module_loaded("apex") is True
     assert hardware.module_loaded("gasket") is True
-    assert hardware.module_loaded("hailo_pci") is False
+    assert hardware.module_loaded("hailo1x_pci") is False
     assert hardware.module_loaded("ape") is False
 
 

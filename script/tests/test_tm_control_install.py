@@ -109,7 +109,7 @@ def test_the_manifest_carries_the_coral_model_section():
 def test_the_manifest_carries_a_model_section_for_each_other_detector():
     frigate = json.loads(rendered_manifest())["frigate"]
     assert frigate["default_models"] == {
-        "hailo8l": {"model_type": "yolo-generic", "width": 320, "height": 320, "input_tensor": "nhwc",
+        "hailo10h": {"model_type": "yolo-generic", "width": 320, "height": 320, "input_tensor": "nhwc",
                     "input_pixel_format": "rgb", "input_dtype": "int", "labelmap_path": "/labelmap/coco-80.txt"},
         "cpu": {"labelmap": {"5": "car"}},
     }
@@ -168,9 +168,9 @@ def test_manifest_has_the_same_fields_as_tm_controls_fixture():
 def test_the_manifest_carries_the_update_source():
     defaults = load_role_yaml("defaults/main.yml")
     assert re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", defaults["tmsetup_update_repo"])
-    assert collected_manifest()["update"]["repo"] == defaults["tmsetup_update_repo"] == "glossyio/traffic-monitor"
+    assert collected_manifest()["update"]["repo"] == defaults["tmsetup_update_repo"] == "harrykao/traffic-monitor"
     parsed = Manifest.model_validate(json.loads(rendered_manifest())).update
-    assert parsed.repo == "glossyio/traffic-monitor"
+    assert parsed.repo == "harrykao/traffic-monitor"
 
 
 @pytest.mark.parametrize(("version", "channel"), [

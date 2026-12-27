@@ -287,11 +287,11 @@ A failed run has a `reason`, always one of these codes and never a sentence. `de
 | `not_forward` | The version isn't ahead of the installed one, or it is the installed commit and [isn't a repeat the job allows](#running-the-same-version-again). | Check again. |
 | `target_not_updatable` | The version has no `script/tm-update` or no readable `script/update.json`, or on `stable` its version isn't its tag's. | Run the full installer by hand. |
 | `schema_newer` | `tmdb.sqlite` or the control app's database is newer than the version knows. The detail gives both numbers. | Install a newer version, or use the installer. |
-| `needs_manual_update` | The manifest is missing, unreadable, or names root as the installing user, or a value in it is unusable, or the version doesn't accept contract 1 (see [how a release says it can't be installed this way](#how-a-release-says-it-cant-be-installed-this-way)). | Run the full installer by hand. |
+| `needs_manual_update` | The manifest is missing, unreadable, or names root as the installing user, or a value in it is unusable, or a [HailoRT package](../software-installation.md#hailort-packages) is missing from the device or isn't the expected file, or the version doesn't accept contract 1 (see [how a release says it can't be installed this way](#how-a-release-says-it-cant-be-installed-this-way)). | Run the full installer by hand. |
 | `addon_needs_installer` | The Plate Recognizer add-on is installed. | Run the full installer by hand. |
 | `reboot_pending` | The device has a restart waiting (`/var/run/reboot-required`). | Restart it, then try again. |
 | `low_space` | Less than 8 GB plus 1.2 times the size of `tmdb.sqlite` is free where the update works, or at the switch, less than 1.2 times that size is free on the code folder's filesystem. | Free space. The detail gives both numbers in MB. |
-| `hardware_needs_installer` | An attached Hailo-8L or PCIe Coral has no driver yet, and an update installs none. | Run the full installer by hand. |
+| `hardware_needs_installer` | An attached Hailo-10H or PCIe Coral has no driver yet, and an update installs none. Or the device has a Hailo-8 or 8L, which this version doesn't support; the installer stops on it too. | Run the full installer by hand. |
 | `no_internet` | One `HEAD` request to the go2rtc release address got no answer. GitHub's redirect counts as an answer. | Connect the device and try again. |
 | `settings_need_attention` | The dry run of the settings changes failed. | Look at the log. |
 | `prepare_failed` | Anything else that fails in the job or in `prepare` or `restore_point`, including an unexpected error. Nothing in use has changed. | Look at the log. |

@@ -968,8 +968,8 @@ CORAL_PCI = {"edgetpu_pci": {"dev_path_available": True, "exists": True, "frigat
                              "frigate_device": "pci", "dev_path": "/dev/apex_0"}}
 # A Frigate+ model id is 32 hex characters; this one is made up
 KEPT = {"path": "plus://0123456789abcdef0123456789abcdef", "labelmap": {2: "vehicle"}}
-HAILO = {"hailo8l": {"dev_path_available": True, "exists": True, "frigate_type": "hailo8l",
-                     "frigate_device": "PCIe", "dev_path": "/dev/hailo0"}}
+HAILO = {"hailo10h": {"dev_path_available": True, "exists": True, "frigate_type": "hailo10h",
+                     "frigate_device": "PCIe", "dev_path": "/dev/h1x-0"}}
 HAILO_MODEL = {"model_type": "yolo-generic", "width": 320, "height": 320, "input_tensor": "nhwc",
                "input_pixel_format": "rgb", "input_dtype": "int", "labelmap_path": "/labelmap/coco-80.txt"}
 MODEL_VARS = {"tmsetup_frigate_coral_model_file": CORAL_FILE, "tmsetup_frigate_coral_model": CORAL_MODEL,
@@ -1060,20 +1060,20 @@ def test_a_hailo_device_gets_the_settings_frigate_documents_for_its_default_mode
     config = frigate_config(tmsetup_detectors=HAILO)
     assert config["model"] == HAILO_MODEL and list(config["model"]) == list(HAILO_MODEL)
     assert "path" not in config["model"]  # Frigate picks the file for the board it finds
-    assert config["detectors"] == {"hailo8l": {"type": "hailo8l", "device": "PCIe"}}
-    fresh = {"hailo8l": {"fresh_install": True, "frigate_type": "hailo8l", "frigate_device": "PCIe"}}
+    assert config["detectors"] == {"hailo10h": {"type": "hailo10h", "device": "PCIe"}}
+    fresh = {"hailo10h": {"fresh_install": True, "frigate_type": "hailo10h", "frigate_device": "PCIe"}}
     assert frigate_config(tmsetup_detectors=fresh)["model"] == HAILO_MODEL  # as the detectors loop counts it
 
 
 def test_a_device_with_no_accelerator_calls_a_bus_a_car():
-    for detectors in ({}, {"hailo8l": {"exists": False, "dev_path_available": False}}):
+    for detectors in ({}, {"hailo10h": {"exists": False, "dev_path_available": False}}):
         assert frigate_config(tmsetup_detectors=detectors)["model"] == {"labelmap": {5: "car"}}
 
 
 def test_a_coral_wins_over_a_hailo_and_a_kept_section_over_both():
     both = {**CORAL_PCI, **HAILO}
     assert frigate_config(tmsetup_detectors=both)["model"]["path"] == f"/config/model_cache/{CORAL_FILE}"
-    assert list(frigate_config(tmsetup_detectors=both)["detectors"]) == ["edgetpu_pci", "hailo8l"]
+    assert list(frigate_config(tmsetup_detectors=both)["detectors"]) == ["edgetpu_pci", "hailo10h"]
     for detectors in (both, HAILO, {}):
         assert frigate_config(tmsetup_detectors=detectors, tmsetup_frigate_model_keep=KEPT)["model"] == KEPT
 

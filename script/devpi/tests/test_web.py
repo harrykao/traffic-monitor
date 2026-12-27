@@ -1041,8 +1041,6 @@ def test_no_secret_in_the_install_log(host, expect):
 
 # --- The status page, the control app's actions, and Node-RED's internal endpoint (tm-control M3) ---------------------
 
-# The inventory's hailo8 is set up as hailo8l, as in test_ai_coprocessor.py
-DETECTOR_KIND = {"hailo8": "hailo8l"}
 # The status page's runtime assumptions, which only a device shows: Frigate and Node-RED answer tm-control, and the
 # sandboxed tm-control sees the pod's published 1883 with ss
 APPS_OK = ["apps.frigate.reachable", "apps.nodered.reachable", "apps.nodered.schema", "apps.broker.login"]
@@ -1060,7 +1058,7 @@ def test_status_report_agrees_with_the_inventory(address, expect, admin_session)
     the device: tm-control reads USB ids from sysfs (lsusb can't start in its sandbox), sees port 1883 with ss, and
     go2rtc shows its producing stream with more than its url."""
     checks = status_checks(address, admin_session)
-    kind = DETECTOR_KIND.get(expect["ai_coprocessor"], expect["ai_coprocessor"])
+    kind = expect["ai_coprocessor"]
     expected = {"hardware.detector.none": {"warn"}} if kind == "none" else {f"hardware.detector.{kind}": {"ok"}}
     expected |= {f"hardware.radar.{radar['port'].rsplit('/', 1)[1]}": {"ok"} for radar in expect["radars"]}
     expected |= {check_id: {"ok"} for check_id in checks if check_id.startswith("services.")}

@@ -178,7 +178,7 @@ def test_system_info_for_a_viewer(device_client, login, host):
             "node_red": "5.0.8",
             "go2rtc": "v1.9.14",
             "nginx": "1.31.0",
-            "hailo": "4.21.0",
+            "hailo": "5.5.0",
         },
         "soc_temperature_c": 52.5,
         "throttled": {"raw": "0x0", "now": [], "since_boot": []},

@@ -14,13 +14,35 @@
   ansible.builtin.import_tasks:
     file: detectors_check.yml
 
+- name: TMSetup - Update Stage - Look for a Hailo this version can't use
+  ansible.builtin.import_tasks:
+    file: hailo_board_check.yml
+
+# The code sends the person to the installer, which says why it can't go on
+- name: TMSetup - Update Stage - Refuse a Hailo this version can't use
+  when: tmsetup_hailo_unsupported | bool
+  ansible.builtin.include_tasks: update_refuse.yml
+  vars:
+    tmsetup_update_reason: hardware_needs_installer
+
+- name: TMSetup - Update Stage - Check the HailoRT packages
+  ansible.builtin.import_tasks:
+    file: hailort_packages_check.yml
+
+# A person copies the packages to the device, so an update can't get them; the installer names the missing file
+- name: TMSetup - Update Stage - Refuse an update without the HailoRT packages
+  when: not (tmsetup_hailort_packages_ready | bool)
+  ansible.builtin.include_tasks: update_refuse.yml
+  vars:
+    tmsetup_update_reason: needs_manual_update
+
 # An update changes no driver. A detector that is attached but has none yet needs the full installer, as
 # detectors_install.yml's blocks say.
-- name: TMSetup - Update Stage - Refuse an attached Hailo-8L with no driver
+- name: TMSetup - Update Stage - Refuse an attached Hailo-10H with no driver
   when:
-    - tmsetup_detectors.hailo8l is defined
-    - tmsetup_detectors.hailo8l.exists
-    - not tmsetup_detectors.hailo8l.dev_path_available
+    - tmsetup_detectors.hailo10h is defined
+    - tmsetup_detectors.hailo10h.exists
+    - not tmsetup_detectors.hailo10h.dev_path_available
   ansible.builtin.include_tasks: update_refuse.yml
   vars:
     tmsetup_update_reason: hardware_needs_installer
@@ -58,6 +80,7 @@
     - '{{ tmsetup_update_stage_dir }}'
     - '{{ tmsetup_update_stage_dir }}/wheels'
     - '{{ tmsetup_update_stage_dir }}/coral'
+    - '{{ tmsetup_update_stage_dir }}/hailo'
   ansible.builtin.file:
     group: root
     mode: '0755'
@@ -125,6 +148,18 @@
     dest: "{{ tmsetup_update_stage_dir }}/coral/labels-coco17.txt"
     mode: '0644'
     url: "https://raw.githubusercontent.com/dbro/frigate-detector-edgetpu-yolo9/{{ tmsetup_frigate_coral_model_release }}/labels-coco17.txt"
+
+# Under frigate_setup.yml's condition for downloading it
+- name: TMSetup - Update Stage - Download the Hailo-10H's default model
+  become: true
+  when:
+    - >-
+      (tmsetup_detectors.hailo10h.dev_path_available | default(false) and tmsetup_detectors.hailo10h.exists | default(false)) or tmsetup_detectors.hailo10h.fresh_install | default(false)
+  ansible.builtin.get_url:
+    checksum: 'sha256:{{ tmsetup_frigate_hailo_model_sha256 }}'
+    dest: '{{ tmsetup_update_stage_dir }}/hailo/{{ tmsetup_frigate_hailo_model_file }}'
+    mode: '0644'
+    url: '{{ tmsetup_frigate_hailo_model_url }}'
 
 # The tm-control code of the tree this playbook came from. Update mode unarchives it into the install's backend
 # folder, so its one top-level entry is tm_control/, as the role's `copy` of that folder gives.

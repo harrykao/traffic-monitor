@@ -65,7 +65,7 @@ model:
     7: car
 ```
 
-On a device with a Hailo, add this whole section:
+On a device with a Hailo-10H, add this whole section:
 
 ```yaml
 model:
@@ -136,7 +136,7 @@ cameras:
 
 The installer turns off Frigate's check for a newer version (`telemetry: version_check: false`), because the [Software update](../build-your-own-device-diy/update.md) page updates Frigate with the rest of the device.
 
-A device with a Hailo needs the internet at Frigate's first start, when Frigate downloads its Hailo model once.
+On a device with a Hailo-10H, the installer downloads Frigate's default model, so Frigate doesn't need the internet when it first starts.
 
 ## Better models
 
@@ -159,8 +159,9 @@ A model trained by Frigate+ has to be built for the device's detector:
 | Device | Detector type to choose in Frigate+ |
 |---|---|
 | Coral accelerator | `edgetpu` |
-| Hailo accelerator | `hailo8l` |
 | No accelerator | `cpu` |
+
+A Frigate+ model for the `hailo8l` detector is built for the Hailo-8L and doesn't run on a Hailo-10H. On a Hailo-10H, use a `.hef` model compiled for it, such as one from Hailo's model zoo, and [upload it](../use/detection.md).
 
 Choose the `yolov9` model type; `mobiledet` is the older one. The [Status page](../use/device-health.md#the-status-page) tells you which detector the device has, in its Hardware group.
 

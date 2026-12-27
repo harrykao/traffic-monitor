@@ -90,6 +90,23 @@ def test_the_ffmpeg_commit_can_still_be_fetched(tmp_path):
 
 
 @online
+@pytest.mark.parametrize("which", ["patch", "model", "firmware"])
+def test_a_hailo_download_still_has_its_checksum(which):
+    variables = load_role_yaml("vars/main.yml")
+    render = lambda text: jinja2.Environment().from_string(text).render(**variables)
+    if which == "patch":
+        containerfile = (pins.REPO / "container/frigate/Containerfile.j2").read_text()
+        url = render(re.search(r"https://raw\S+/\{\{ \w+ \}\}/\S+hailo10h_patch\.py", containerfile).group(0))
+        expected = variables["tmsetup_frigate_hailo_patch_sha256"]
+    else:
+        prefix = {"model": "tmsetup_frigate_hailo_model", "firmware": "tmsetup_hailo_firmware"}[which]
+        url, expected = render(render(variables[f"{prefix}_url"])), variables[f"{prefix}_sha256"]
+    with urllib.request.urlopen(urllib.request.Request(url), timeout=60) as response:
+        actual = hashlib.sha256(response.read()).hexdigest()
+    assert actual == expected, f"{url} no longer has the pinned checksum: it is {actual}; stop and find out why"
+
+
+@online
 @pytest.mark.parametrize("which", ["model", "labels"])
 def test_a_coral_download_still_has_its_checksum(which):
     names = {"model": "TMSetup - Frigate Setup - Coral TPU model - Download the open source yolov9 model",

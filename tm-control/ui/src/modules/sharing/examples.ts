@@ -75,7 +75,7 @@ export const SHARE_DATA_EXAMPLE = JSON.stringify(
           schema_version: 11,
           frigate_version: '0.18.2',
           unit_system: 'imperial',
-          detector: 'hailo8l',
+          detector: 'hailo10h',
           model_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
           model_sha256: '9f2c4a7e5b1d83a60c47e2f19d5b8a3c71e04f6a2b9d8c5e3f1a7b4d6c80e925',
           model_kind: 'frigate_plus',

@@ -30,12 +30,12 @@ SIDECAR = ".json"
 CONFIG_PREFIX = "/config/"  # where Frigate's container sees the directory tmsetup mounts at <codedir>/frigate/config
 HASH_BLOCK = 1024 * 1024
 LABEL_KEY = re.compile(r"[0-9]{1,9}")
-DETECTOR_NAME_MAX = 32  # a Frigate detector type is a short word, such as edgetpu or hailo8l
+DETECTOR_NAME_MAX = 32  # a Frigate detector type is a short word, such as edgetpu or hailo10h
 DETECTORS_MAX = 16  # bounds what a refusal quotes (the names a model is built for) and what reaches config.yml
-# The file Frigate downloads into model_cache and runs when its detector of this type has no model path. From Frigate
-# 0.18.1's frigate/detectors/plugins/hailo8l.py (H8_DEFAULT_MODEL and H8L_DEFAULT_MODEL), whose detector type is
-# hailo8l for both Hailo-8 and Hailo-8L.
-FRIGATE_DEFAULT_FILES = {"hailo8l": "yolov6n.hef"}
+# The file in model_cache that Frigate runs when its detector of this type has no model path. The hailo10h detector is
+# added to Frigate by the image build (H10_DEFAULT_MODEL in its script), and the installer downloads the file
+# (tmsetup_frigate_hailo_model_file).
+FRIGATE_DEFAULT_FILES = {"hailo10h": "yolov6n.hef"}
 
 FILE_UNREADABLE = "The file can't be read."
 SIDECAR_UNREADABLE = "The sidecar can't be read."

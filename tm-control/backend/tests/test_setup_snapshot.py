@@ -246,8 +246,8 @@ def test_device_facts_for_each_kind_of_model(manifest, cache, case):
         return
     elif case == "frigate_default":
         (cache / "yolov6n.hef").write_bytes(b"hef")
-        config = {"detectors": {"hailo": {"type": "hailo8l"}}, "cameras": {}}
-        models = inventory(cache, None, "hailo8l")
+        config = {"detectors": {"hailo": {"type": "hailo10h"}}, "cameras": {}}
+        models = inventory(cache, None, "hailo10h")
         found = device_facts(manifest, "0.18.1", config, ConfigRead(None, "missing"), models, None)
         assert (found["model_id"], found["model_file"], found["model_kind"]) == (None, "yolov6n.hef", "frigate_default")
         assert found["model_sha256"] == hashlib.sha256(b"hef").hexdigest()

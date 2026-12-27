@@ -30,7 +30,7 @@ One row for each period in which these facts were the same. The primary key is `
 | `schema_version` | INTEGER | The database's schema version | |
 | `frigate_version` | TEXT | Frigate's version | |
 | `unit_system` | TEXT | Frigate's unit system, which names the unit of a zone's `distances` | `metric` (metres) or `imperial` (feet) |
-| `detector` | TEXT | The kind of detector Frigate uses | Such as `edgetpu`, `hailo8l`, or `cpu` |
+| `detector` | TEXT | The kind of detector Frigate uses | Such as `edgetpu`, `hailo10h`, or `cpu` |
 | `model_id` | TEXT | The Frigate+ model's id | Empty for a model that isn't from Frigate+ |
 | `model_file` | TEXT | The model file's name | Empty when the model has no file, as with Frigate's built-in model on a unit that detects on the processor |
 | `model_sha256` | TEXT | The SHA-256 of the model file | Identifies the file whatever its name. Empty when `model_file` is, or when the file isn't there. |

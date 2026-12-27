@@ -25,7 +25,7 @@ SET_SECRET_JOB = Path(__file__).resolve().parents[3] / "tm-control" / "jobs" / "
 
 DEFAULT_CODEDIR = "/opt/traffic-monitor"
 DEFAULT_CODEOWNER = "tmadmin"
-AI_COPROCESSORS = ("none", "edgetpu_usb", "edgetpu_pci", "hailo8l", "hailo8")
+AI_COPROCESSORS = ("none", "edgetpu_usb", "edgetpu_pci", "hailo10h")
 CAMERA_SOURCES = ("csi", "rtsp")
 EXPECT_KEYS = {"pii_free", "live_traffic", "ai_coprocessor", "radars", "cameras", "environmental"}
 # The /dev/media* device whose model is rpi-hevc-dec, the scan setup used before the udev symlink (#231).
@@ -124,7 +124,7 @@ def detector_name(expect):
     """The detector type the Detection page reports for this unit's inventory entry: Frigate's names for the
     co-processors, and cpu when there is none."""
     kind = expect["ai_coprocessor"]
-    return "edgetpu" if kind.startswith("edgetpu") else "hailo8l" if kind.startswith("hailo8") else "cpu"
+    return "edgetpu" if kind.startswith("edgetpu") else kind if kind == "hailo10h" else "cpu"
 
 
 def require_pii_free(expect, reads="config.yml or tmdb.sqlite"):

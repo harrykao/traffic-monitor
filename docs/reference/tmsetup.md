@@ -52,7 +52,7 @@ A tag runs only from a folder at the version the device runs; see [A folder at a
 | `full_upgrade` | The `apt full-upgrade`, when `-u` is given |
 | `wifi` | The Wi-Fi country, the [hotspot](../use/wifi-hotspot.md) (its profile, its password file, the firewall that keeps phones on it from reaching other networks, and the DNS that sends every name on it to the device), and the timer that moves the radio between a saved network and the hotspot. It sets the hotspot's password to the one in the password file, and never restarts a hotspot that is up. |
 | `go2rtc` | The camera streaming service on the host, and the stream login Frigate uses to read it |
-| `detectors` | Detects the Coral or Hailo accelerator, installs its driver, and writes the boot configuration, which also turns on charging for the [clock battery](../build-your-own-device-diy/recommended-hardware.md#clock-battery). See [Add an accelerator later](#add-an-accelerator-later). |
+| `detectors` | Detects the Coral or Hailo-10H accelerator, installs its driver, and writes the boot configuration, which also turns on charging for the [clock battery](../build-your-own-device-diy/recommended-hardware.md#clock-battery). See [Add an accelerator later](#add-an-accelerator-later). |
 | `podman` | The container runtime and the pod |
 | `frigate` | Frigate's container, settings, and the devices it needs |
 | `node-red-tm` | Node-RED's container, flows, and settings. The flows it writes have the serial nodes of each radar port that isn't there switched off, so Node-RED opens no port for a radar the device doesn't have. Rerun it after adding a radar. A radar the device was installed with needs no rerun after it is unplugged and plugged back in: restart Node-RED. The exception is a radar that was unplugged while the installer or an update ran: rerun this tag once it is back. |
@@ -101,7 +101,7 @@ No run, with or without `-f`, replaces the device's accounts, its setup code, or
 
 ## Add an accelerator later
 
-After you add or change a Coral or Hailo accelerator, rerun two tags and reboot when the installer asks:
+After you add or change a Coral or Hailo-10H accelerator, rerun two tags and reboot when the installer asks:
 
 ```bash
 bash traffic-monitor/script/tmsetup.sh -t detectors -t frigate

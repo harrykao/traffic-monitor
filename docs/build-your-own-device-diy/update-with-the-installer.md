@@ -11,6 +11,7 @@ Most devices update from the control app's **Software update** page; see [Update
 * a device on a version before 0.8.0, which has no Software update page (after this one update, later ones can use the page)
 * a device with the Plate Recognizer add-on
 * a device whose detector needs a driver
+* a device without the [HailoRT packages](../software-installation.md#hailort-packages)
 * a release whose notes say it needs the installer
 * a device installed from a branch or a changed copy of the repository
 * several devices at once, from a computer
@@ -21,6 +22,8 @@ Most devices update from the control app's **Software update** page; see [Update
 * Read the [release notes](https://github.com/glossyio/traffic-monitor/releases). A release that needs a fresh image says so.
 * Download a copy of the database. On a version before 0.8.0, use the [Data export](../ui/database.md#download-the-database) page; on 0.8.0 or later, [Back up the device](../use/backup.md) describes how.
 * Make sure the device has an internet connection. The update downloads packages and rebuilds the container images. Rebuilding Frigate's image compiles ffmpeg on the device, which can take about 20 minutes.
+* Check that the device has the [HailoRT packages](../software-installation.md#hailort-packages). A device installed before they were needed doesn't.
+* A device with a Hailo-8 or Hailo-8L can't be updated: this version supports only the Hailo-10H. The installer stops and leaves the device as it was.
 * If the device has a clock battery that isn't the official rechargeable one, add `-C no_clock_battery_charging` to the installer run below. Otherwise the installer turns on charging for the [clock battery](recommended-hardware.md#clock-battery).
 
 ## Update

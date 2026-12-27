@@ -23,10 +23,10 @@ kernel=kernel8.img
 dtoverlay=pineboards-hat-ai
 {% endif %}
 
-{% if tmsetup_detectors.hailo8l is defined and
-  tmsetup_detectors.hailo8l.exists | bool
+{% if tmsetup_detectors.hailo10h is defined and
+  tmsetup_detectors.hailo10h.exists | bool
 %}
-## Hailo8 Requirements
+## Hailo-10H Requirements
 # Enable PCIe Gen3
 dtparam=pciex1_gen=3
 {% endif %}

@@ -10,11 +10,10 @@ from devpi_checks import role_defaults
 DETECTORS = {
     "edgetpu_usb": {"probe": "lsusb", "pattern": r"1a6e:089a|18d1:9302", "module": None},
     "edgetpu_pci": {"probe": "lspci -nn", "pattern": r"(?i)coral|1ac1:089a", "module": "apex"},
-    "hailo8l": {"probe": "lspci -nn", "pattern": r"(?i)hailo", "module": "hailo_pci"},
+    "hailo10h": {"probe": "lspci -nn", "pattern": r"(?i)1e60:45c4", "module": "hailo1x_pci"},
 }
 for kind, detector in DETECTORS.items():
     detector["dev_path"] = role_defaults()["tmsetup_detectors"][kind]["dev_path"]
-DETECTORS["hailo8"] = DETECTORS["hailo8l"]
 # Frigate's avg_inference_speed starts at 0.01 s, reported as 10.0 ms, until the first inference.
 INITIAL_INFERENCE_MS = 10.0
 
@@ -44,7 +43,7 @@ def test_expected_coprocessor_found(probe_output, expect, expected):
 
 def test_no_unexpected_coprocessor(probe_output, expect):
     expected_detector = DETECTORS.get(expect["ai_coprocessor"])
-    others = {kind for kind, detector in DETECTORS.items() if detector is not expected_detector and kind != "hailo8"}
+    others = {kind for kind, detector in DETECTORS.items() if detector is not expected_detector}
     found = sorted(kind for kind in others if present(probe_output, kind))
     assert not found, f"found {found}, but the inventory expects {expect['ai_coprocessor']}"
 

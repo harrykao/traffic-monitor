@@ -1,6 +1,6 @@
 <!--
   What Frigate needs to know about a model file that came without its .json (POST /models/{name}/sidecar): its type,
-  input size, input layout, and labels, and optionally a name for the model list (the file name when left empty). For a Coral or a Hailo-8L the fields start with Frigate's documented example
+  input size, input layout, and labels, and optionally a name for the model list (the file name when left empty). For a Coral or a Hailo-10H the fields start with Frigate's documented example
   for that detector. Emits `saved` with the model's entry once the device has written the sidecar.
 -->
 <script setup lang="ts">
@@ -21,7 +21,7 @@ const DTYPES = [{ title: 'Not set', value: null }, 'float', 'float_denorm', 'int
 
 const EXAMPLES: Record<string, { type: string; side: string; tensor: string; pixels: string }> = {
   edgetpu: { type: 'yolo-generic', side: '320', tensor: 'nhwc', pixels: 'rgb' },
-  hailo8l: { type: 'yolo-generic', side: '640', tensor: 'nhwc', pixels: 'rgb' },
+  hailo10h: { type: 'yolo-generic', side: '640', tensor: 'nhwc', pixels: 'rgb' },
 }
 const example = props.detector ? EXAMPLES[props.detector] : undefined
 

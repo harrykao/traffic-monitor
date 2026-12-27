@@ -64,7 +64,8 @@ An install builds from pinned sources, so the same commit gives the same softwar
 | The installer's Ansible | `script/requirements.lock`, made from `script/requirements` (`ansible==`) the same way | The same, from `script/requirements`. |
 | The control app's web page packages | `tm-control/ui/package-lock.json` | See the [UI README](https://github.com/glossyio/traffic-monitor/blob/main/tm-control/ui/README.md). |
 | go2rtc | A version and a SHA-256 for each architecture in `vars/main.yml` | Change them together. |
-| Hailo | `tmsetup_hailo_version` in `vars/main.yml` | Change the version. |
+| Hailo | `tmsetup_hailo_version` in `vars/main.yml`, with a SHA-256 for each HailoRT package, the firmware, and the default model | Change them together, and copy the new packages to every device. The driver, firmware, and image must be the same version. |
+| The script that adds the Hailo-10H to Frigate | `tmsetup_frigate_hailo_patch_commit` and its SHA-256 | Take a newer commit of [msorenss/hailo-frigate-standalone](https://github.com/msorenss/hailo-frigate-standalone). The image build fails when the script doesn't fit Frigate's version, so check it with each Frigate update. |
 
 Dependabot moves `requirements.txt` and `package.json` but not a Python lock, so a Dependabot pull request for the control app's packages needs the lock remade on its branch. A test fails until it is. The optional Plate Recognizer add-on's image isn't pinned. The operating system's packages (`apt`) and the packages the Containerfiles add with `apt-get` and `apk` aren't either.
 

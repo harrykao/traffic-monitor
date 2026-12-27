@@ -60,8 +60,8 @@ def default_model():
 
 def test_detector_type_prefers_frigates_answer_then_the_file_then_cpu():
     frigate = answer({"coral": {"type": "edgetpu"}, "second": {"type": "cpu"}})
-    assert detector_type(frigate, file_of({"detectors": {"x": {"type": "hailo8l"}}})) == "edgetpu"
-    assert detector_type(None, file_of({"detectors": {"x": {"type": "hailo8l"}}})) == "hailo8l"
+    assert detector_type(frigate, file_of({"detectors": {"x": {"type": "hailo10h"}}})) == "edgetpu"
+    assert detector_type(None, file_of({"detectors": {"x": {"type": "hailo10h"}}})) == "hailo10h"
     assert detector_type(None, file_of({"mqtt": {"enabled": False}})) == "cpu"
     assert detector_type(None, file_of({"detectors": {}})) == "cpu"
     assert detector_type(None, NO_FILE) is None
@@ -292,7 +292,7 @@ def test_model_section_for_a_local_pair_translates_the_sidecar():
 
 OTHERS = {  # sorted, as a device's manifest JSON has them
     "cpu": {"labelmap": {"5": "car"}},
-    "hailo8l": {"height": 320, "input_dtype": "int", "input_pixel_format": "rgb", "input_tensor": "nhwc",
+    "hailo10h": {"height": 320, "input_dtype": "int", "input_pixel_format": "rgb", "input_tensor": "nhwc",
                 "labelmap_path": "/labelmap/coco-80.txt", "model_type": "yolo-generic", "width": 320},
 }
 
@@ -303,16 +303,16 @@ def test_default_section_is_the_installers_for_the_devices_detector():
     coral = default_section("edgetpu", installer, OTHERS)
     assert list(coral) == ["model_type", "width", "height", "path", "labelmap_path", "labelmap", "extra"]
     assert coral["labelmap"] == {5: "car", 7: "car"} and list(coral["labelmap"]) == [5, 7]
-    hailo = default_section("hailo8l", installer, OTHERS)
+    hailo = default_section("hailo10h", installer, OTHERS)
     assert list(hailo) == ["model_type", "width", "height", "input_tensor", "input_pixel_format", "input_dtype",
                            "labelmap_path"]
-    assert hailo == OTHERS["hailo8l"]
+    assert hailo == OTHERS["hailo10h"]
     assert default_section("cpu", None, OTHERS) == {"labelmap": {5: "car"}}
 
 
 def test_default_section_is_nothing_when_the_manifest_has_none_for_the_detector():
     installer = InstallerDefault(section=INSTALLER_SECTION, file=INSTALLER_FILE, labels_file=None)
-    for others in (None, {}, {"cpu": {}}, {"cpu": "x"}, {"hailo8l": OTHERS["hailo8l"]}):
+    for others in (None, {}, {"cpu": {}}, {"cpu": "x"}, {"hailo10h": OTHERS["hailo10h"]}):
         assert default_section("cpu", installer, others) is None
     assert default_section("onnx", installer, OTHERS) is None
     assert default_section("edgetpu", None, OTHERS) is None  # a Coral never gets another detector's section
@@ -561,9 +561,9 @@ def test_check_usable_refuses_the_wrong_detector_an_unknown_one_and_an_incomplet
     assert unknown.value.message == (
         "Frigate's detector type can't be determined, so a model can't be checked against it.")
     with pytest.raises(UseError) as wrong:
-        check_usable(local_model(supportedDetectors=["hailo8l", "rknn"]), "edgetpu")
+        check_usable(local_model(supportedDetectors=["hailo10h", "rknn"]), "edgetpu")
     assert (wrong.value.status, wrong.value.code) == (422, "wrong_detector")
-    assert wrong.value.message == "This model is built for hailo8l, rknn; this device detects with edgetpu."
+    assert wrong.value.message == "This model is built for hailo10h, rknn; this device detects with edgetpu."
     bare = Model("bare.tflite", "local", None, (ModelFile("bare.tflite", 1, "d" * 64),), False, None)
     with pytest.raises(UseError) as incomplete:
         check_usable(bare, "edgetpu")

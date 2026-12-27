@@ -43,7 +43,7 @@ def test_charging_is_on_unless_the_device_holds_the_choice():
 
 
 def test_the_clock_line_changes_nothing_else_in_the_boot_configuration():
-    for found in ((), ("edgetpu_pci",), ("hailo8l",)):
+    for found in ((), ("edgetpu_pci",), ("hailo10h",)):
         on, off = boot_config(False, found), boot_config(True, found)
         active = [line for line in off if line and not line.startswith("#")]
         assert [line for line in on if line and not line.startswith("#")] == [*active[:2], LINE, *active[2:]]
@@ -53,7 +53,7 @@ def test_the_clock_line_changes_nothing_else_in_the_boot_configuration():
 def test_leaving_charging_off_takes_out_the_clock_block_and_nothing_else():
     """Blank lines too: a unit whose file never held the block gets the same file when it leaves charging off, so
     the installer asks for no restart."""
-    for found in ((), ("edgetpu_pci",), ("hailo8l",)):
+    for found in ((), ("edgetpu_pci",), ("hailo10h",)):
         on, off = boot_config(False, found), boot_config(True, found)
         start, end = on.index("## Clock (RTC) battery"), on.index(LINE) + 2
         assert on[end - 1] == ""  # the block's own blank line

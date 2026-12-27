@@ -33,9 +33,9 @@ tmsetup_frigate_coral_model:
   labelmap:
     5: car
     7: car
-# The model section on a device with a Hailo and no Coral: the settings Frigate documents for the model its Hailo
-# detector downloads by default. No path, so Frigate picks the file for the board it finds. Frigate's list of 80
-# labels already calls a bus and a truck a car.
+# The model section on a device with a Hailo-10H and no Coral: the settings Frigate documents for its Hailo detector's
+# default model. No path, so the detector runs the default file name, tmsetup_frigate_hailo_model_file, which the
+# installer puts in model_cache first. Frigate's list of 80 labels already calls a bus and a truck a car.
 tmsetup_frigate_hailo_model:
   model_type: yolo-generic
   width: 320
@@ -50,7 +50,27 @@ tmsetup_frigate_cpu_model:
   labelmap:
     5: car
 tmsetup_node_red_tm_version: '5.0.10'
-tmsetup_hailo_version: '4.21.0'
+# HailoRT, for the Hailo-10H only: 5.x has no support for the Hailo-8 and 8L. The host's driver and firmware and the
+# runtime in the Frigate image must all be this version, so every hailo pin below moves with it.
+tmsetup_hailo_version: '5.5.0'
+# The two HailoRT packages the Frigate image installs. Hailo gives them only to people with an account, so a person
+# copies them to this folder on the device before the installer runs. Take each SHA-256 with `sha256sum`; while one
+# is empty the installer stops, because it can't check the file.
+tmsetup_hailort_packages_dir: /var/lib/traffic-monitor/hailort
+tmsetup_hailort_packages:
+  - file: 'hailort_{{ tmsetup_hailo_version }}_arm64.deb'
+    sha256: '853a4467a35c59986c009fe8156c48e42a5763e93ee6509abe90a7b6816392a5'
+  - file: 'hailort-{{ tmsetup_hailo_version }}-cp311-cp311-linux_aarch64.whl'
+    sha256: 'fbb28e2d5857bc7aa1d2aec5c0586fb0fe690f9235448f0ea9d2caffd1a07e78'
+# The script that adds the hailo10h detector to Frigate, from a commit of msorenss/hailo-frigate-standalone. The image
+# build downloads it and checks its SHA-256. It stops the build when Frigate's hailo8l plugin isn't the one it knows.
+tmsetup_frigate_hailo_patch_commit: 'fc7cb295b4c9148dca5ee69f22fed468ec85b1e5'
+tmsetup_frigate_hailo_patch_sha256: '8e2b64ef9c96f5664db0f126ddb7041d5d65a0118ec2b7a05713acedb01c7a6d'
+# The hailo10h detector's default model. The address in the script above answers 403, so the installer downloads the
+# file under the name the detector looks for.
+tmsetup_frigate_hailo_model_file: yolov6n.hef
+tmsetup_frigate_hailo_model_url: 'https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/ModelZoo/Compiled/v{{ tmsetup_hailo_version }}/hailo10h/{{ tmsetup_frigate_hailo_model_file }}'
+tmsetup_frigate_hailo_model_sha256: 'a69ec087d9917d2df0b59d42d4267134257548d57c82b45e5c1ae976dbf374d7'
 tmsetup_nginx_version: '1.31.11'
 # Builds tm-control's UI in the revproxy image (container/revproxy/Containerfile.j2), with the Node release that
 # tm-control/ui/package-lock.json was made with
@@ -66,7 +86,12 @@ tmsetup_node_red_tm_image_digest: 'sha256:3622786c15b6f57f61bf1d0ece59d06a18b742
 tmsetup_node_image_digest: 'sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202'
 tmsetup_nginx_image_digest: 'sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05'
 tmsetup_hailo_driver_repo: https://github.com/hailo-ai/hailort-drivers.git
-tmsetup_hailo_driver_dir: "{{ tmsetup_codedir }}/tmp/hailort-drivers"
+# The version is in the name, so a clone of another version is never built
+tmsetup_hailo_driver_dir: "{{ tmsetup_codedir }}/tmp/hailort-drivers-{{ tmsetup_hailo_version }}"
+# The copy of the driver's source that DKMS builds, at the path DKMS looks in for this module and version
+tmsetup_hailo_dkms_dir: /usr/src/hailo1x_pci-{{ tmsetup_hailo_version }}
+tmsetup_hailo_firmware_url: 'https://hailo-hailort.s3.eu-west-2.amazonaws.com/Hailo10H/{{ tmsetup_hailo_version }}/FW/hailo10h_fw.tar.gz'
+tmsetup_hailo_firmware_sha256: '4194522c75c4a7dce2c1aebe61c5d8aff2f354b3dde07c466113087394533fca'
 # udev symlink to the Pi 5 HEVC decoder (model rpi-hevc-dec); its /dev/media number changes between boots (#231).
 # Must match the SYMLINK in templates/60-traffic-monitor-hevc-dec.rules.j2 and the device unit in frigate.container.j2.
 tmsetup_hevc_device: /dev/rpi-hevc-dec

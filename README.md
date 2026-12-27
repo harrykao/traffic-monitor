@@ -95,6 +95,8 @@ Then put Raspberry Pi OS Lite (64-bit) on the card and choose how to install the
 </tr>
 </table>
 
+First [copy the HailoRT packages](docs/software-installation.md#hailort-packages) onto each Raspberry Pi. The installer stops without them.
+
 **On the Raspberry Pi**, after logging in to SSH run this command:
 
 ```bash
@@ -120,7 +122,7 @@ Want to learn more? Traffic Monitor brings together open source projects you may
 
 | Job | Built with | Code |
 |---|---|---|
-| See and follow each object | [Frigate](https://github.com/blakeblackshear/frigate), on a Hailo or Coral accelerator | [`container/frigate`](container/frigate) |
+| See and follow each object | [Frigate](https://github.com/blakeblackshear/frigate), on a Hailo-10H or Coral accelerator | [`container/frigate`](container/frigate) |
 | Match objects to radar speeds | [Node-RED](https://nodered.org/) | [`container/node-red-tm`](container/node-red-tm) |
 | Keep the data | [SQLite](https://sqlite.org/) | [`schema`](container/node-red-tm/schema) |
 | Run setup, login, and updates | FastAPI and Vue | [`tm-control`](tm-control) |

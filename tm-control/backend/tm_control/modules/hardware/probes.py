@@ -21,11 +21,12 @@ class Probe(NamedTuple):
 
 
 # Keyed like the manifest's probes.detectors (tmsetup_detectors). A Coral USB is 1a6e:089a until its runtime loads
-# the firmware, and 18d1:9302 after (#217). The Hailo probe finds a Hailo-8 as well as a Hailo-8L.
+# the firmware, and 18d1:9302 after (#217). The Hailo probe finds a Hailo-10H only: the
+# installer refuses a Hailo-8 or 8L, which the HailoRT in Frigate's image can't run.
 DETECTOR_PROBES = {
     "edgetpu_usb": Probe(bus="usb", pattern=r"1a6e:089a|18d1:9302", module=None, title="Coral USB Accelerator"),
     "edgetpu_pci": Probe(bus="pci", pattern=r"(?i)coral|1ac1:089a", module="apex", title="Coral PCIe Accelerator"),
-    "hailo8l": Probe(bus="pci", pattern=r"(?i)hailo", module="hailo_pci", title="Hailo accelerator"),
+    "hailo10h": Probe(bus="pci", pattern=r"(?i)1e60:45c4", module="hailo1x_pci", title="Hailo-10H accelerator"),
 }
 
 
